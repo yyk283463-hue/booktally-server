@@ -1,0 +1,22 @@
+@host = http://localhost:8081/api
+
+### 1. 健康检查（确认服务真的起来了）
+GET {{host}}/health
+
+### 2. 注册（库表还没有数据，先造一个账号）
+POST {{host}}/user/register
+Content-Type: application/json
+
+{
+  "username": "clerk01",
+  "password": "123456"
+}
+
+### 3. 登录
+POST {{host}}/user/login
+Content-Type: application/json
+
+{
+  "username": "clerk01",
+  "password": "123456"
+}

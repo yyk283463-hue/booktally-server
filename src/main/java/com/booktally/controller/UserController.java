@@ -1,6 +1,8 @@
 package com.booktally.controller;
 
 import com.booktally.common.Result;
+import com.booktally.dto.LoginRequest;
+import com.booktally.dto.LoginResult;
 import com.booktally.dto.RegisterRequest;
 import com.booktally.service.UserService;
 import jakarta.validation.Valid;
@@ -23,5 +25,9 @@ public class UserController {
     public Result<Void> register(@Valid @RequestBody RegisterRequest request) {
         userService.register(request);
         return Result.success();
+    }
+    @PostMapping("/login")
+    public Result<LoginResult> login(@Valid @RequestBody LoginRequest request) {
+        return Result.success(userService.login(request));
     }
 }
