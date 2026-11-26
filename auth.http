@@ -1,9 +1,9 @@
 @host = http://localhost:8081/api
 
-### 1. 健康检查（确认服务真的起来了）
+### 1. 健康检查
 GET {{host}}/health
 
-### 2. 注册（库表还没有数据，先造一个账号）
+### 2. 注册
 POST {{host}}/user/register
 Content-Type: application/json
 
@@ -20,3 +20,14 @@ Content-Type: application/json
   "username": "clerk01",
   "password": "123456"
 }
+
+### 4. 未登录访问受保护接口
+GET {{host}}/user/me
+
+### 5. 伪造 token
+GET {{host}}/user/me
+Authorization: Bearer abc.def.ghi
+
+### 6. 带真实 token
+GET {{host}}/user/me
+Authorization: Bearer 粘贴第3步返回的token
