@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.booktally.mapper.SupplierMapper">
+
+    <insert id="insert" parameterType="Supplier" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO supplier (name, contact, phone, address)
+        VALUES (#{name}, #{contact}, #{phone}, #{address})
+    </insert>
+
+    <update id="update" parameterType="Supplier">
+        UPDATE supplier
+        SET name    = #{name},
+            contact = #{contact},
+            phone   = #{phone},
+            address = #{address}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE supplier
+        SET status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectById" resultType="Supplier">
+        SELECT id, name, contact, phone, address, status, create_time, update_time
+        FROM supplier
+        WHERE id = #{id}
+    </select>
+
+    <!-- 查重不带 status 条件：停用的供应商名称仍占用唯一索引 -->
+    <select id="selectByName" resultType="Supplier">
+        SELECT id, name, contact, phone, address, status, create_time, update_time
+        FROM supplier
+        WHERE name = #{name}
+    </select>
+
+    <!-- COUNT 和分页共用同一段条件，避免两边写出差异 -->
+    <sql id="condition">
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+        </where>
+    </sql>
+
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*)
+        FROM supplier
+        <include refid="condition"/>
+    </select>
+
+    <select id="selectPage" resultType="Supplier">
+        SELECT id, name, contact, phone, address, status, create_time, update_time
+        FROM supplier
+        <include refid="condition"/>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="selectEnabled" resultType="Supplier">
+        SELECT id, name, contact, phone, address, status, create_time, update_time
+        FROM supplier
+        WHERE status = 1
+        ORDER BY id DESC
+    </select>
+
+</mapper>
