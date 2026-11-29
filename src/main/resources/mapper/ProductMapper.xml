@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.booktally.mapper.ProductMapper">
+
+    <!-- stock 不写入：新增商品的库存固定为 0，由数据库默认值兜底 -->
+    <insert id="insert" parameterType="Product" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product (isbn, title, author, cost_price, sale_price, warn_stock)
+        VALUES (#{isbn}, #{title}, #{author}, #{costPrice}, #{salePrice}, #{warnStock})
+    </insert>
+
+    <!-- 故意不更新 stock 和 status -->
+    <update id="update" parameterType="Product">
+        UPDATE product
+        SET isbn       = #{isbn},
+            title      = #{title},
+            author     = #{author},
+            cost_price = #{costPrice},
+            sale_price = #{salePrice},
+            warn_stock = #{warnStock}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE product
+        SET status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectById" resultType="Product">
+        SELECT id, isbn, title, author, cost_price, sale_price, stock, warn_stock, status, create_time, update_time
+        FROM product
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByIsbn" resultType="Product">
+        SELECT id, isbn, title, author, cost_price, sale_price, stock, warn_stock, status, create_time, update_time
+        FROM product
+        WHERE isbn = #{isbn}
+    </select>
+
+    <!-- 括号必须包住整组 OR，否则会把前面的 WHERE 条件冲掉 -->
+    <sql id="condition">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    title  LIKE CONCAT('%', #{keyword}, '%')
+                    OR author LIKE CONCAT('%', #{keyword}, '%')
+                    OR isbn   LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+    </sql>
+
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*)
+        FROM product
+        <include refid="condition"/>
+    </select>
+
+    <select id="selectPage" resultType="Product">
+        SELECT id, isbn, title, author, cost_price, sale_price, stock, warn_stock, status, create_time, update_time
+        FROM product
+        <include refid="condition"/>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="selectEnabled" resultType="Product">
+        SELECT id, isbn, title, author, cost_price, sale_price, stock, warn_stock, status, create_time, update_time
+        FROM product
+        WHERE status = 1
+        ORDER BY id DESC
+    </select>
+
+</mapper>
