@@ -28,6 +28,13 @@
         WHERE id = #{id}
     </update>
 
+    <!-- 纯加法，不需要 stock >= ? 条件 -->
+    <update id="increaseStock">
+        UPDATE product
+        SET stock = stock + #{quantity}
+        WHERE id = #{id}
+    </update>
+
     <select id="selectById" resultType="Product">
         SELECT id, isbn, title, author, cost_price, sale_price, stock, warn_stock, status, create_time, update_time
         FROM product

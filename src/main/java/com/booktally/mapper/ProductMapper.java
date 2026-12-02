@@ -13,6 +13,8 @@ public interface ProductMapper {
 
     int updateStatus(@Param("id") Long id, @Param("status") Integer status);
 
+    int increaseStock(@Param("id") Long id, @Param("quantity") int quantity);
+
     Product selectById(@Param("id") Long id);
 
     Product selectByIsbn(@Param("isbn") String isbn);

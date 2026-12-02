@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.booktally.mapper.StockMovementMapper">
+
+    <insert id="insert" parameterType="StockMovement" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO stock_movement
+            (biz_no, product_id, type, quantity, unit_price, unit_cost, amount, supplier_id, operator_id, remark)
+        VALUES
+            (#{bizNo}, #{productId}, #{type}, #{quantity}, #{unitPrice}, #{unitCost}, #{amount}, #{supplierId}, #{operatorId}, #{remark})
+    </insert>
+
+    <select id="selectByBizNo" resultType="StockMovement">
+        SELECT id, biz_no, product_id, type, quantity, unit_price, unit_cost, amount,
+               supplier_id, operator_id, remark, create_time
+        FROM stock_movement
+        WHERE biz_no = #{bizNo}
+        ORDER BY id
+    </select>
+
+</mapper>
